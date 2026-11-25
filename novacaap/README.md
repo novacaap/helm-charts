@@ -32,13 +32,13 @@ helm repo update
 ### Install the chart
 
 ```bash
-helm install acute novacaap/acute
+helm install novacaap novacaap/novacaap
 ```
 
 ### Install with custom values
 
 ```bash
-helm install my-app novacaap/acute -f my-values.yaml
+helm install my-app novacaap/novacaap -f my-values.yaml
 ```
 
 ## Configuration
@@ -101,56 +101,56 @@ The following table lists the configurable parameters and their default values:
 
 ### Pod Configuration
 
-| Parameter                       | Description                                      | Default          |
-| ------------------------------- | ------------------------------------------------ | ---------------- |
-| `podAnnotations`                | Annotations to add to pods                       | `{}`             |
-| `podLabels`                     | Labels to add to pods                            | `{}`             |
-| `podSecurityContext`            | Security context for pods                        | `{}`             |
-| `terminationGracePeriodSeconds` | Grace period for pod termination                 | `null`           |
-| `shareProcessNamespace`         | Share process namespace between containers       | `false`          |
-| `runtimeClassName`              | RuntimeClass for the pod                         | `""`             |
-| `priorityClassName`             | PriorityClass for scheduling                     | `""`             |
-| `schedulerName`                 | Scheduler name                                   | `""`             |
-| `dnsPolicy`                     | DNS policy                                       | `ClusterFirst`   |
-| `dnsConfig`                     | DNS config override                              | `{}`             |
-| `readinessGates`                | Additional readiness gates                       | `[]`             |
-| `enableServiceLinks`            | Inject service environment variables             | `true`           |
-| `topologySpreadConstraints`     | Pod topology spread constraints                  | `[]`             |
+| Parameter                       | Description                                | Default        |
+| ------------------------------- | ------------------------------------------ | -------------- |
+| `podAnnotations`                | Annotations to add to pods                 | `{}`           |
+| `podLabels`                     | Labels to add to pods                      | `{}`           |
+| `podSecurityContext`            | Security context for pods                  | `{}`           |
+| `terminationGracePeriodSeconds` | Grace period for pod termination           | `null`         |
+| `shareProcessNamespace`         | Share process namespace between containers | `false`        |
+| `runtimeClassName`              | RuntimeClass for the pod                   | `""`           |
+| `priorityClassName`             | PriorityClass for scheduling               | `""`           |
+| `schedulerName`                 | Scheduler name                             | `""`           |
+| `dnsPolicy`                     | DNS policy                                 | `ClusterFirst` |
+| `dnsConfig`                     | DNS config override                        | `{}`           |
+| `readinessGates`                | Additional readiness gates                 | `[]`           |
+| `enableServiceLinks`            | Inject service environment variables       | `true`         |
+| `topologySpreadConstraints`     | Pod topology spread constraints            | `[]`           |
 
 ### Container Configuration
 
-| Parameter                               | Description                                                | Default                  |
-| --------------------------------------- | ---------------------------------------------------------- | ------------------------ |
-| `containers[].workingDir`               | Container working directory                                | `""`                     |
-| `containers[].securityContext`          | Security context for container                             | `{}`                     |
-| `containers[].resources`                | Resource requests and limits                               | `{}`                     |
-| `containers[].resizePolicy`             | In-place resize policy for CPU/memory (K8s 1.35 GA)        | `[]`                     |
-| `containers[].env`                      | Environment variables                                      | `[]`                     |
-| `containers[].envFrom`                  | Environment variables from sources                         | `[]`                     |
-| `containers[].volumeMounts`             | Volume mounts                                              | `[]`                     |
-| `containers[].livenessProbe`            | Liveness probe configuration                               | `{}`                     |
-| `containers[].readinessProbe`           | Readiness probe configuration                              | `{}`                     |
-| `containers[].startupProbe`             | Startup probe configuration                                | `{}`                     |
-| `containers[].lifecycle`                | Lifecycle hooks                                            | `{}`                     |
-| `containers[].terminationMessagePolicy` | Termination message policy                                 | `File`                   |
-| `containers[].terminationMessagePath`   | Termination message path                                   | `/dev/termination-log`   |
-| `containers[].stdin`                    | Enable stdin                                               | `false`                  |
-| `containers[].tty`                      | Allocate a TTY                                             | `false`                  |
+| Parameter                               | Description                                         | Default                |
+| --------------------------------------- | --------------------------------------------------- | ---------------------- |
+| `containers[].workingDir`               | Container working directory                         | `""`                   |
+| `containers[].securityContext`          | Security context for container                      | `{}`                   |
+| `containers[].resources`                | Resource requests and limits                        | `{}`                   |
+| `containers[].resizePolicy`             | In-place resize policy for CPU/memory (K8s 1.35 GA) | `[]`                   |
+| `containers[].env`                      | Environment variables                               | `[]`                   |
+| `containers[].envFrom`                  | Environment variables from sources                  | `[]`                   |
+| `containers[].volumeMounts`             | Volume mounts                                       | `[]`                   |
+| `containers[].livenessProbe`            | Liveness probe configuration                        | `{}`                   |
+| `containers[].readinessProbe`           | Readiness probe configuration                       | `{}`                   |
+| `containers[].startupProbe`             | Startup probe configuration                         | `{}`                   |
+| `containers[].lifecycle`                | Lifecycle hooks                                     | `{}`                   |
+| `containers[].terminationMessagePolicy` | Termination message policy                          | `File`                 |
+| `containers[].terminationMessagePath`   | Termination message path                            | `/dev/termination-log` |
+| `containers[].stdin`                    | Enable stdin                                        | `false`                |
+| `containers[].tty`                      | Allocate a TTY                                      | `false`                |
 
 ### Init Container Configuration
 
-| Parameter                                  | Description                                                       | Default |
-| ------------------------------------------ | ----------------------------------------------------------------- | ------- |
-| `initcontainers`                           | List of init containers                                           | `[]`    |
-| `initcontainers[].restartPolicy`           | Use `Always` to enable stable sidecar containers (K8s 1.33 GA)    | `""`    |
-| `initcontainers[].workingDir`              | Init container working directory                                  | `""`    |
-| `initcontainers[].livenessProbe`           | Liveness probe configuration                                      | `{}`    |
-| `initcontainers[].readinessProbe`          | Readiness probe configuration                                     | `{}`    |
-| `initcontainers[].startupProbe`            | Startup probe configuration                                       | `{}`    |
-| `initcontainers[].terminationMessagePolicy`| Termination message policy                                        | `File`  |
-| `initcontainers[].terminationMessagePath`  | Termination message path                                          | `/dev/termination-log` |
-| `initcontainers[].stdin`                   | Enable stdin                                                      | `false` |
-| `initcontainers[].tty`                     | Allocate a TTY                                                    | `false` |
+| Parameter                                   | Description                                                    | Default                |
+| ------------------------------------------- | -------------------------------------------------------------- | ---------------------- |
+| `initcontainers`                            | List of init containers                                        | `[]`                   |
+| `initcontainers[].restartPolicy`            | Use `Always` to enable stable sidecar containers (K8s 1.33 GA) | `""`                   |
+| `initcontainers[].workingDir`               | Init container working directory                               | `""`                   |
+| `initcontainers[].livenessProbe`            | Liveness probe configuration                                   | `{}`                   |
+| `initcontainers[].readinessProbe`           | Readiness probe configuration                                  | `{}`                   |
+| `initcontainers[].startupProbe`             | Startup probe configuration                                    | `{}`                   |
+| `initcontainers[].terminationMessagePolicy` | Termination message policy                                     | `File`                 |
+| `initcontainers[].terminationMessagePath`   | Termination message path                                       | `/dev/termination-log` |
+| `initcontainers[].stdin`                    | Enable stdin                                                   | `false`                |
+| `initcontainers[].tty`                      | Allocate a TTY                                                 | `false`                |
 
 ### Service Configuration
 
@@ -173,26 +173,26 @@ The following table lists the configurable parameters and their default values:
 
 ### Configuration Management
 
-| Parameter               | Description                                                  | Default |
-| ----------------------- | ------------------------------------------------------------ | ------- |
-| `configMap.enabled`     | Enable ConfigMap                                             | `false` |
-| `configMap.fileConfigs` | ConfigMap file configurations                                | `[]`    |
-| `configEnv.enabled`     | Enable ConfigMap as environment variables                    | `false` |
-| `secretEnv.enabled`     | Enable Secret as environment variables                       | `false` |
-| `secretEnv.data`        | Secret key/value data rendered via `stringData`              | `""`    |
+| Parameter               | Description                                     | Default |
+| ----------------------- | ----------------------------------------------- | ------- |
+| `configMap.enabled`     | Enable ConfigMap                                | `false` |
+| `configMap.fileConfigs` | ConfigMap file configurations                   | `[]`    |
+| `configEnv.enabled`     | Enable ConfigMap as environment variables       | `false` |
+| `secretEnv.enabled`     | Enable Secret as environment variables          | `false` |
+| `secretEnv.data`        | Secret key/value data rendered via `stringData` | `""`    |
 
 ### Storage Configuration
 
-| Parameter                               | Description                                       | Default         |
-| --------------------------------------- | ------------------------------------------------- | --------------- |
-| `persistence.enabled`                   | Enable persistent volume                          | `false`         |
-| `persistence.storageClass`              | Storage class name                                | `""`            |
-| `persistence.accessMode`                | Access mode                                       | `ReadWriteOnce` |
-| `persistence.size`                      | Storage size                                      | `10Gi`          |
-| `persistence.mountPath`                 | Mount path                                        | `/data`         |
-| `persistence.claimRetentionPolicy.whenDeleted` | PVC retention when StatefulSet is deleted | `Retain`        |
+| Parameter                                      | Description                                   | Default         |
+| ---------------------------------------------- | --------------------------------------------- | --------------- |
+| `persistence.enabled`                          | Enable persistent volume                      | `false`         |
+| `persistence.storageClass`                     | Storage class name                            | `""`            |
+| `persistence.accessMode`                       | Access mode                                   | `ReadWriteOnce` |
+| `persistence.size`                             | Storage size                                  | `10Gi`          |
+| `persistence.mountPath`                        | Mount path                                    | `/data`         |
+| `persistence.claimRetentionPolicy.whenDeleted` | PVC retention when StatefulSet is deleted     | `Retain`        |
 | `persistence.claimRetentionPolicy.whenScaled`  | PVC retention when StatefulSet is scaled down | `Retain`        |
-| `volumes`                               | Additional volumes                                | `[]`            |
+| `volumes`                                      | Additional volumes                            | `[]`            |
 
 ### Auto-scaling Configuration
 
@@ -233,12 +233,12 @@ The following table lists the configurable parameters and their default values:
 
 ### High Availability
 
-| Parameter                            | Description                | Default |
-| ------------------------------------ | -------------------------- | ------- |
-| `podDisruptionBudget.enabled`        | Enable PodDisruptionBudget | `false` |
-| `podDisruptionBudget.minAvailable`   | Minimum available pods     | `""`    |
-| `podDisruptionBudget.maxUnavailable` | Maximum unavailable pods   | `""`    |
-| `podDisruptionBudget.unhealthyPodEvictionPolicy` | PDB unhealthy pod eviction policy | `""` |
+| Parameter                                        | Description                       | Default |
+| ------------------------------------------------ | --------------------------------- | ------- |
+| `podDisruptionBudget.enabled`                    | Enable PodDisruptionBudget        | `false` |
+| `podDisruptionBudget.minAvailable`               | Minimum available pods            | `""`    |
+| `podDisruptionBudget.maxUnavailable`             | Maximum unavailable pods          | `""`    |
+| `podDisruptionBudget.unhealthyPodEvictionPolicy` | PDB unhealthy pod eviction policy | `""`    |
 
 ### Scheduling Configuration
 
@@ -411,13 +411,13 @@ containers:
 To upgrade the release:
 
 ```bash
-helm upgrade <release-name> novacaap/acute
+helm upgrade <release-name> novacaap/novacaap
 ```
 
 Or with custom values:
 
 ```bash
-helm upgrade <release-name> novacaap/acute -f my-values.yaml
+helm upgrade <release-name> novacaap/novacaap -f my-values.yaml
 ```
 
 ## Uninstalling
@@ -433,20 +433,20 @@ helm uninstall <release-name>
 ### Validate chart before install/upgrade
 
 ```bash
-helm lint ./acute
-helm template my-release ./acute
+helm lint ./novacaap
+helm template my-release ./novacaap
 ```
 
 ### Check deployment status
 
 ```bash
-kubectl get pods -l app.kubernetes.io/name=acute
+kubectl get pods -l app.kubernetes.io/name=novacaap
 ```
 
 ### View logs
 
 ```bash
-kubectl logs -l app.kubernetes.io/name=acute
+kubectl logs -l app.kubernetes.io/name=novacaap
 ```
 
 ### Describe resources

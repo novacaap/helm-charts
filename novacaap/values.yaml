@@ -90,7 +90,7 @@ dnsConfig: {}
 readinessGates: []
 enableServiceLinks: true
 
-shareVolume: /var/log/acute
+shareVolume: /var/log/apps
 
 ### initcontainers Setting
 initcontainers: []
@@ -200,7 +200,7 @@ containers:
 
     volumeMounts: []
       # - name: log
-      #   mountPath: /vat/log/acute
+      #   mountPath: /vat/log/apps
 
     ingress:
       enabled: false

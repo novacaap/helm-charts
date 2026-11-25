@@ -1,10 +1,10 @@
 # Artifact Hub package metadata file
 # Reference: https://raw.githubusercontent.com/artifacthub/hub/refs/heads/master/docs/metadata/artifacthub-pkg.yml
 
-version: 1.2.0
-name: acute
-displayName: Acute Helm Chart
-createdAt: '2026-01-23T00:00:00Z'
+version: 1.0.0
+name: novacaap
+displayName: Novacaap Helm Chart
+createdAt: '2026-11-25T00:00:00Z'
 description: A flexible and comprehensive Helm chart for deploying applications on Kubernetes 1.33+. Supports Deployments, StatefulSets, Jobs, and CronJobs with stable modern workload features for production-ready deployments.
 category: integration-delivery
 appVersion: '1.0.0'
@@ -46,7 +46,7 @@ links:
   - name: GitHub Repository
     url: https://github.com/novacaap/helm-charts
   - name: Chart Documentation
-    url: https://github.com/novacaap/helm-charts/tree/main/acute
+    url: https://github.com/novacaap/helm-charts/tree/main/novacaap
   - name: Issues
     url: https://github.com/novacaap/helm-charts/issues
 
@@ -74,10 +74,10 @@ readme: |
   ```bash
   helm repo add novacaap https://novacaap.github.io/helm-chart
   helm repo update
-  helm install my-release novacaap/acute
+  helm install my-release novacaap/novacaap
   ```
 
-  For detailed documentation, see the [chart README](https://github.com/novacaap/helm-charts/tree/main/acute).
+  For detailed documentation, see the [chart README](https://github.com/novacaap/helm-charts/tree/main/novacaap).
 
 install: |
   ## Installation
@@ -92,13 +92,13 @@ install: |
   ### Install the chart
 
   ```bash
-  helm install <release-name> novacaap/acute
+  helm install <release-name> novacaap/novacaap
   ```
 
   ### Install with custom values
 
   ```bash
-  helm install <release-name> novacaap/acute -f my-values.yaml
+  helm install <release-name> novacaap/novacaap -f my-values.yaml
   ```
 
   ### Basic example values
@@ -122,7 +122,7 @@ install: |
 
   **Note**: This chart uses `nginx:1.25-alpine` as the default image. For production use, always specify a specific image tag instead of using `latest` to avoid security vulnerabilities.
 
-  For more configuration options, see the [values.yaml](https://github.com/novacaap/helm-charts/blob/main/acute/values.yaml) file.
+  For more configuration options, see the [values.yaml](https://github.com/novacaap/helm-charts/blob/main/novacaap/values.yaml) file.
 
 changes:
   - kind: added

@@ -1,14 +1,14 @@
-# Helm package and Index acute
+# Helm package and Index novacaap
 
 ```
-helm package acute
-mv acute-* docs
+helm package novacaap
+mv novacaap-* docs
 helm repo index docs --url https://novacaap.github.io/helm-charts/
 ```
 
 # Add Helm Repo
 
 ```
-helm repo add acute https://novacaap.github.io/helm-charts/
-helm search repo acute
+helm repo add novacaap https://novacaap.github.io/helm-charts/
+helm search repo novacaap
 ```
