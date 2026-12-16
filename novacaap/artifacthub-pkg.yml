@@ -154,7 +154,7 @@ changes:
   - kind: security
     description: Updated default container image from nginx:latest to nginx:1.25-alpine for improved security and reduced vulnerabilities
   - kind: added
-    description: Initial release of the Acute Helm chart with support for Deployments, StatefulSets, Jobs, and CronJobs
+    description: Initial release of the Novacaap Helm chart with support for Deployments, StatefulSets, Jobs, and CronJobs
   - kind: added
     description: Added support for Horizontal Pod Autoscaler (HPA) and KEDA ScaledObject
   - kind: added
