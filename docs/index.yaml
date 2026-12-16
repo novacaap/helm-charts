@@ -3,7 +3,7 @@ entries:
   acute:
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-11-25T12:58:36.913371+05:30"
+    created: "2026-12-16T14:29:44.426575+05:30"
     description: Flexible chart for deploying apps as Deployment, StatefulSet, Job,
       or CronJob
     digest: e4c712e0a04d704890a6b4cce2193114ffceec3b0c38fecde685ffd8ee260ff6
@@ -30,7 +30,7 @@ entries:
     version: 1.2.0
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-11-25T12:58:36.912622+05:30"
+    created: "2026-12-16T14:29:44.424652+05:30"
     description: Flexible chart for deploying apps as Deployment, StatefulSet, Job,
       or CronJob
     digest: f5ab59aca6a94a2e6e00089fa1ed73ff9f487beeca464ea72cb1ce7e6b881d8e
@@ -55,7 +55,7 @@ entries:
     version: 1.1.0
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-11-25T12:58:36.910555+05:30"
+    created: "2026-12-16T14:29:44.423894+05:30"
     description: A Helm chart for Kubernetes
     digest: d34e2d9612da205b7140567e678b2ada25d3db3c9d95cf1d170257a711910269
     name: acute
@@ -65,7 +65,7 @@ entries:
     version: 1.0.1
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-11-25T12:58:36.910029+05:30"
+    created: "2026-12-16T14:29:44.422826+05:30"
     description: A Helm chart for Kubernetes
     digest: 13ca258342651471c97a2cd0e7f6574ce49bed4df05349dce658e5e695eac9d8
     name: acute
@@ -76,7 +76,7 @@ entries:
   karpenter:
   - apiVersion: v2
     appVersion: v1.0.0
-    created: "2026-11-25T12:58:36.91424+05:30"
+    created: "2026-12-16T14:29:44.427458+05:30"
     description: A Helm chart for Karpenter provider OCI
     digest: 2bc249636ed62b879591c81c2513d2c227027d6511598542e90da13e3993d9a2
     home: https://github.com/oracle/karpenter-provider-oci/
@@ -96,7 +96,34 @@ entries:
   novacaap:
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-11-25T12:58:36.914872+05:30"
+    created: "2026-12-16T14:29:44.429524+05:30"
+    description: Flexible chart for deploying apps as Deployment, StatefulSet, Job,
+      or CronJob
+    digest: d2c4e30022355901b95c5b568b44bdd847e3d6308963ad14420ab48a1e1ad3b4
+    home: https://github.com/novacaap/helm-charts
+    keywords:
+    - kubernetes
+    - kubernetes-1.33
+    - kubernetes-1.35
+    - helm
+    - deployment
+    - statefulset
+    - job
+    - cronjob
+    kubeVersion: '>=1.33.0-0'
+    maintainers:
+    - email: kalpesh.br.patel@gmail.com
+      name: Kalpesh Patel
+    name: novacaap
+    sources:
+    - https://github.com/novacaap/helm-charts
+    type: application
+    urls:
+    - https://novacaap.github.io/helm-charts/novacaap-1.1.0.tgz
+    version: 1.1.0
+  - apiVersion: v2
+    appVersion: 1.0.0
+    created: "2026-12-16T14:29:44.428382+05:30"
     description: Flexible chart for deploying apps as Deployment, StatefulSet, Job,
       or CronJob
     digest: 773dfba96e77f43b3ac3a5364a529cee5ee97b621d2ec701a27e60b6140fecff
@@ -121,4 +148,4 @@ entries:
     urls:
     - https://novacaap.github.io/helm-charts/novacaap-1.0.0.tgz
     version: 1.0.0
-generated: "2026-11-25T12:58:36.908024+05:30"
+generated: "2026-12-16T14:29:44.42136+05:30"
