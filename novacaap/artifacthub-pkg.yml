@@ -1,7 +1,7 @@
 # Artifact Hub package metadata file
 # Reference: https://raw.githubusercontent.com/artifacthub/hub/refs/heads/master/docs/metadata/artifacthub-pkg.yml
 
-version: 1.0.0
+version: 1.1.0
 name: novacaap
 displayName: Novacaap Helm Chart
 createdAt: '2026-11-25T00:00:00Z'
@@ -51,7 +51,7 @@ links:
     url: https://github.com/novacaap/helm-charts/issues
 
 readme: |
-  # Acute Helm Chart
+  # Novacaap Helm Chart
 
   A flexible and comprehensive Helm chart for deploying applications on Kubernetes. This chart supports multiple workload types including Deployments, StatefulSets, Jobs, and CronJobs, with extensive configuration options for production-ready deployments.
 
@@ -72,7 +72,7 @@ readme: |
   ## Quick Start
 
   ```bash
-  helm repo add novacaap https://novacaap.github.io/helm-chart
+  helm repo add novacaap https://novacaap.github.io/helm-charts
   helm repo update
   helm install my-release novacaap/novacaap
   ```
@@ -85,7 +85,7 @@ install: |
   ### Add the Helm repository
 
   ```bash
-  helm repo add novacaap https://novacaap.github.io/helm-chart
+  helm repo add novacaap https://novacaap.github.io/helm-charts
   helm repo update
   ```
 
@@ -125,6 +125,22 @@ install: |
   For more configuration options, see the [values.yaml](https://github.com/novacaap/helm-charts/blob/main/novacaap/values.yaml) file.
 
 changes:
+  - kind: added
+    description: Helm test that checks every enabled Service port accepts TCP connections
+  - kind: fixed
+    description: StatefulSet now gets a governing headless Service matching spec.serviceName
+  - kind: fixed
+    description: false and 0 values are respected for serviceAccount.automount, enableServiceLinks, revisionHistoryLimit, parallelism, KEDA replica counts and PodDisruptionBudget
+  - kind: fixed
+    description: Job and CronJob pods carry selector labels, podLabels and podAnnotations
+  - kind: fixed
+    description: Deployment replicas are no longer set when a KEDA ScaledObject is enabled
+  - kind: added
+    description: Per-container secretEnv flag, image digest support, workload annotations, reloader.enabled, shareVolumeSizeLimit and networkPolicy.policyTypes
+  - kind: changed
+    description: NetworkPolicy values key renamed to networkPolicy (old key still accepted); the shared emptyDir can be disabled with shareVolume set to an empty string
+  - kind: changed
+    description: Default imagePullPolicy follows the Kubernetes default when image.pullPolicy is not set
   - kind: added
     description: Added support for stable K8s 1.33 sidecar containers via initContainers restartPolicy Always
   - kind: added

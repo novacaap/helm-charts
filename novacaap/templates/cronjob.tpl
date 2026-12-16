@@ -1,3 +1,7 @@
+{{- /*
+CronJob. Rendered when kind is "CronJob".
+The pod spec is kept in step with deployment.tpl, statefulset.tpl and job.tpl.
+*/ -}}
 {{- $fullName := include "chart.fullname" . -}}
 {{- $labels := include "chart.labels" . -}}
 {{- $selectorLabels := include "chart.selectorLabels" . -}}
@@ -9,9 +13,14 @@ metadata:
   name: {{ $fullName }}
   labels:
     {{- $labels | nindent 4 }}
-    {{- with .Values.labels }}
+    {{- /* labels.name and labels.version only feed the app.kubernetes.io labels above */}}
+    {{- with (omit (default (dict) .Values.labels) "name" "version") }}
       {{- toYaml . | nindent 4 }}
     {{- end }}
+  {{- with .Values.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
 spec:
   schedule: "{{ .Values.schedule }}"
   {{- with .Values.startingDeadlineSeconds }}
@@ -25,7 +34,7 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: {{ .Values.backoffLimit }}
-      parallelism: {{ .Values.parallelism | default 1 }}
+      parallelism: {{ ternary 1 .Values.parallelism (kindIs "invalid" .Values.parallelism) }}
       completions: {{ .Values.completions | default 1 }}
       completionMode: {{ .Values.completionMode | default "NonIndexed" }}
       {{- with .Values.activeDeadlineSeconds }}
@@ -39,14 +48,26 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       template:
+        metadata:
+          {{- with .Values.podAnnotations }}
+          annotations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- /* Selector labels let the Service, NetworkPolicy and PDB match these pods */}}
+          labels:
+            {{- $selectorLabels | nindent 12 }}
+            {{- with .Values.podLabels }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
         spec:
           {{- with .Values.imagePullSecrets }}
           imagePullSecrets:
             {{- toYaml . | nindent 12 }}
           {{- end }}
           serviceAccountName: {{ include "chart.serviceAccountName" . }}
-          automountServiceAccountToken: {{ .Values.serviceAccount.automount | default true }}
-          enableServiceLinks: {{ .Values.enableServiceLinks | default true }}
+          {{- /* Both default to true; compared as strings so an explicit false is respected */}}
+          automountServiceAccountToken: {{ ne (toString .Values.serviceAccount.automount) "false" }}
+          enableServiceLinks: {{ ne (toString .Values.enableServiceLinks) "false" }}
           {{- with .Values.podSecurityContext }}
           securityContext:
             {{- toYaml . | nindent 12 }}
@@ -72,6 +93,10 @@ spec:
           readinessGates:
             {{- toYaml . | nindent 12 }}
           {{- end }}
+          {{- if .Values.shareProcessNamespace }}
+          shareProcessNamespace: true
+          {{- end }}
+          {{- /* restartPolicy: Always turns an init container into a native sidecar */}}
           {{- if ( .Values.initcontainers | default false ) }}
           initContainers:
             {{- range $init := .Values.initcontainers }}
@@ -80,8 +105,8 @@ spec:
               securityContext:
                 {{- toYaml . | nindent 16 }}
               {{- end }}
-              image: "{{ $init.image.repository }}:{{ $init.image.tag | default "latest" }}"
-              imagePullPolicy: {{ $init.image.pullPolicy | default "IfNotPresent" }}
+              image: {{ include "chart.image" $init.image | quote }}
+              imagePullPolicy: {{ include "chart.imagePullPolicy" $init.image }}
               {{- with $init.workingDir }}
               workingDir: {{ . }}
               {{- end }}
@@ -97,7 +122,8 @@ spec:
               env:
                 {{- toYaml . | nindent 16 }}
               {{- end }}
-              {{- if or $init.envFrom $init.configEnv }}
+              {{- /* User envFrom entries, plus the chart ConfigMap/Secret when the container opts in */}}
+              {{- if or $init.envFrom $init.configEnv $init.secretEnv }}
               envFrom:
               {{- if $init.envFrom }}
                 {{- toYaml $init.envFrom | nindent 16 }}
@@ -105,6 +131,10 @@ spec:
               {{- if $init.configEnv }}
                 - configMapRef:
                     name: {{ $fullName }}-config-env
+              {{- end }}
+              {{- if $init.secretEnv }}
+                - secretRef:
+                    name: {{ $fullName }}-secret-env
               {{- end }}
               {{- end }}
               {{- with $init.resources }}
@@ -135,8 +165,10 @@ spec:
               tty: true
               {{- end }}
               volumeMounts:
+                {{- if $shareVolume }}
                 - name: sharevolume
                   mountPath: {{ $shareVolume }}
+                {{- end }}
               {{- with $init.volumeMounts }}
                 {{- toYaml . | nindent 16 }}
               {{- end }}
@@ -149,8 +181,8 @@ spec:
               securityContext:
                 {{- toYaml . | nindent 16 }}
               {{- end }}
-              image: "{{ $containers.image.repository }}:{{ $containers.image.tag | default "latest" }}"
-              imagePullPolicy: {{ $containers.image.pullPolicy | default "IfNotPresent" }}
+              image: {{ include "chart.image" $containers.image | quote }}
+              imagePullPolicy: {{ include "chart.imagePullPolicy" $containers.image }}
               {{- with $containers.workingDir }}
               workingDir: {{ . }}
               {{- end }}
@@ -166,7 +198,8 @@ spec:
               env:
                 {{- toYaml . | nindent 16 }}
               {{- end }}
-              {{- if or $containers.envFrom $containers.configEnv }}
+              {{- /* User envFrom entries, plus the chart ConfigMap/Secret when the container opts in */}}
+              {{- if or $containers.envFrom $containers.configEnv $containers.secretEnv }}
               envFrom:
               {{- if $containers.envFrom }}
                 {{- toYaml $containers.envFrom | nindent 16 }}
@@ -174,6 +207,10 @@ spec:
               {{- if $containers.configEnv }}
                 - configMapRef:
                     name: {{ $fullName }}-config-env
+              {{- end }}
+              {{- if $containers.secretEnv }}
+                - secretRef:
+                    name: {{ $fullName }}-secret-env
               {{- end }}
               {{- end }}
               {{- with $containers.resources }}
@@ -184,12 +221,13 @@ spec:
               resizePolicy:
                 {{- toYaml . | nindent 16 }}
               {{- end }}
+              {{- /* Container ports mirror the ports of the container's Service */}}
               {{- if and $containers.service ( $containers.service.enabled | default false ) }}
               ports:
                 {{- range $port := $containers.service.ports }}
                 - name: {{ $port.name }}
-                  containerPort: {{ $port.targetPort }}
-                  protocol: {{ $port.protocol }}
+                  containerPort: {{ $port.targetPort | default $port.port }}
+                  protocol: {{ $port.protocol | default "TCP" }}
                 {{- end }}
               {{- end }}
               {{- with $containers.livenessProbe }}
@@ -217,18 +255,29 @@ spec:
               tty: true
               {{- end }}
               volumeMounts:
+                {{- if $shareVolume }}
                 - name: sharevolume
                   mountPath: {{ $shareVolume }}
+                {{- end }}
               {{- with $containers.volumeMounts }}
                 {{- toYaml . | nindent 16 }}
               {{- end }}
             {{- end }}
           volumes:
+            {{- /* Shared emptyDir mounted in every container; disabled when shareVolume is empty */}}
+            {{- if $shareVolume }}
             - name: sharevolume
+              {{- if .Values.shareVolumeSizeLimit }}
+              emptyDir:
+                sizeLimit: {{ .Values.shareVolumeSizeLimit }}
+              {{- else }}
               emptyDir: {}
+              {{- end }}
+            {{- end }}
           {{- with .Values.volumes }}
           {{- toYaml . | nindent 12 }}
           {{- end }}
+          {{- /* Chart ConfigMaps as volumes; mount them with containers[].volumeMounts */}}
           {{- if .Values.configEnv.enabled }}
             - name: config-env
               configMap:

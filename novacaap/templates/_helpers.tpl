@@ -1,14 +1,15 @@
 {{/*
-Expand the name of the chart.
+Application name: nameOverride, else the chart name. Used for the app.kubernetes.io/name label.
 */}}
 {{- define "chart.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
-Create a default fully qualified app name.
+Create the name used for the chart's resources.
+Order of precedence: fullnameOverride, then nameOverride, then the release name.
+This is a generic chart, so the chart name is deliberately not appended to the release name.
 We truncate at 63 chars because some Kubernetes name fields are limited to this (by the DNS naming spec).
-If release name contains chart name it will be used as a full name.
 */}}
 {{- define "chart.fullname" -}}
 {{- if .Values.fullnameOverride }}
@@ -19,7 +20,7 @@ If release name contains chart name it will be used as a full name.
 {{- end }}
 
 {{/*
-Create chart name and version as used by the chart label.
+Chart name and version for the helm.sh/chart label.
 */}}
 {{- define "chart.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
@@ -51,7 +52,8 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
-Create the name of the service account to use
+ServiceAccount name: serviceAccount.name, else the resource name when the chart creates it,
+else "default".
 */}}
 {{- define "chart.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
@@ -59,4 +61,31 @@ Create the name of the service account to use
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
+{{- end }}
+
+{{/*
+Image reference for a container. Pass the container's "image" map.
+Uses repository@digest when image.digest is set, otherwise repository:tag (tag defaults to "latest").
+*/}}
+{{- define "chart.image" -}}
+{{- if .digest -}}
+{{- printf "%s@%s" .repository .digest -}}
+{{- else -}}
+{{- printf "%s:%s" .repository (toString (default "latest" .tag)) -}}
+{{- end -}}
+{{- end }}
+
+{{/*
+Image pull policy for a container. Pass the container's "image" map.
+When image.pullPolicy is not set it follows the Kubernetes default:
+Always for a missing or "latest" tag, IfNotPresent for a pinned tag or digest.
+*/}}
+{{- define "chart.imagePullPolicy" -}}
+{{- if .pullPolicy -}}
+{{- .pullPolicy -}}
+{{- else if or .digest (and .tag (ne (toString .tag) "latest")) -}}
+IfNotPresent
+{{- else -}}
+Always
+{{- end -}}
 {{- end }}

@@ -1,3 +1,7 @@
+{{- /*
+PodDisruptionBudget for the workload pods. Rendered when podDisruptionBudget.enabled is true.
+validate.tpl ensures exactly one of minAvailable or maxUnavailable is set.
+*/ -}}
 {{- $fullName := include "chart.fullname" . -}}
 {{- $labels := include "chart.labels" . -}}
 {{- $selectorLabels := include "chart.selectorLabels" . -}}
@@ -9,10 +13,10 @@ metadata:
   labels:
     {{- $labels | nindent 4 }}
 spec:
-{{- if .Values.podDisruptionBudget.minAvailable }}
+{{- if not (kindIs "invalid" .Values.podDisruptionBudget.minAvailable) }}
   minAvailable: {{ .Values.podDisruptionBudget.minAvailable }}
 {{- end }}
-{{- if .Values.podDisruptionBudget.maxUnavailable }}
+{{- if not (kindIs "invalid" .Values.podDisruptionBudget.maxUnavailable) }}
   maxUnavailable: {{ .Values.podDisruptionBudget.maxUnavailable }}
 {{- end }}
 {{- with .Values.podDisruptionBudget.unhealthyPodEvictionPolicy }}
@@ -20,5 +24,5 @@ spec:
 {{- end }}
   selector:
     matchLabels:
-      {{- $selectorLabels | nindent 8 }}
+      {{- $selectorLabels | nindent 6 }}
 {{- end }}

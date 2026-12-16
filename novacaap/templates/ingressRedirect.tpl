@@ -1,3 +1,8 @@
+{{- /*
+Redirect Ingress per container with ingressRedirect.enabled.
+AWS Load Balancer Controller only: the "ssl-redirect" backend refers to an action
+defined in the Ingress annotations, not to a real Service.
+*/ -}}
 {{- $fullName := include "chart.fullname" . -}}
 {{- $labels := include "chart.labels" . -}}
 {{- $selectorLabels := include "chart.selectorLabels" . -}}
@@ -7,7 +12,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: {{ (list $fullName $containers.name "redirect"  | join "-") }}
+  name: {{ (list $fullName $containers.name "redirect" | join "-" | trunc 63 | trimSuffix "-") }}
   labels:
     {{- $labels | nindent 4 }}
   {{- with $containers.ingressRedirect.annotations }}
@@ -34,10 +39,8 @@ spec:
       http:
         paths:
           {{- range .paths }}
-          - path: {{ .path }}
-            {{- if .pathType }}
-            pathType: {{ .pathType }}
-            {{- end }}
+          - path: {{ .path | quote }}
+            pathType: {{ .pathType | default "Prefix" }}
             backend:
               service:
                 name: ssl-redirect

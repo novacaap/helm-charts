@@ -1,3 +1,6 @@
+{{- /*
+ServiceAccount used by the workload pods. Rendered when serviceAccount.create is true.
+*/ -}}
 {{- $fullName := include "chart.fullname" . -}}
 {{- $labels := include "chart.labels" . -}}
 {{- if .Values.serviceAccount.create -}}
@@ -11,5 +14,5 @@ metadata:
   annotations:
     {{- toYaml . | nindent 4 }}
   {{- end }}
-automountServiceAccountToken: {{ .Values.serviceAccount.automount }}
+automountServiceAccountToken: {{ ne (toString .Values.serviceAccount.automount) "false" }}
 {{- end }}

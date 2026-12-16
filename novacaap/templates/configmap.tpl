@@ -1,3 +1,8 @@
+{{- /*
+ConfigMaps managed by the chart:
+  <fullname>-config-file  one key per configMap.fileConfigs entry (pod volume "config-map")
+  <fullname>-config-env   KEY: value pairs from configEnv.data (containers[].configEnv)
+*/ -}}
 {{- $fullName := include "chart.fullname" . -}}
 {{- $labels := include "chart.labels" . -}}
 

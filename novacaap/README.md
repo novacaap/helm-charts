@@ -25,7 +25,7 @@ This Helm chart provides a standardized way to deploy containerized applications
 ### Add the Helm repository
 
 ```bash
-helm repo add novacaap https://novacaap.github.io/helm-chart
+helm repo add novacaap https://novacaap.github.io/helm-charts
 helm repo update
 ```
 
@@ -49,8 +49,8 @@ The following table lists the configurable parameters and their default values:
 
 | Parameter          | Description                                             | Default      |
 | ------------------ | ------------------------------------------------------- | ------------ |
-| `nameOverride`     | Override the name of the chart                          | `""`         |
-| `fullnameOverride` | Override the full name of the chart                     | `""`         |
+| `nameOverride` | Override the resource name and the default `app.kubernetes.io/name` label | `""` |
+| `fullnameOverride` | Override the resource name (takes precedence over `nameOverride`) | `""` |
 | `kind`             | Workload type: Deployment, StatefulSet, Job, or CronJob | `Deployment` |
 | `replicaCount`     | Number of replicas                                      | `1`          |
 
@@ -59,8 +59,9 @@ The following table lists the configurable parameters and their default values:
 | Parameter                       | Description                | Default                |
 | ------------------------------- | -------------------------- | ---------------------- |
 | `containers[].image.repository` | Container image repository | `nginx`                |
-| `containers[].image.tag`        | Container image tag        | `""` (uses appVersion) |
-| `containers[].image.pullPolicy` | Image pull policy          | `IfNotPresent`         |
+| `containers[].image.tag` | Container image tag (`latest` when empty) | `1.25-alpine` |
+| `containers[].image.digest` | Image digest (`sha256:...`); used instead of the tag when set | unset |
+| `containers[].image.pullPolicy` | Image pull policy. When unset: `Always` for `latest`, otherwise `IfNotPresent` | `IfNotPresent` |
 | `imagePullSecrets`              | Image pull secrets         | `[]`                   |
 
 ### Workload-Specific Configuration
@@ -104,6 +105,10 @@ The following table lists the configurable parameters and their default values:
 | Parameter                       | Description                                | Default        |
 | ------------------------------- | ------------------------------------------ | -------------- |
 | `podAnnotations`                | Annotations to add to pods                 | `{}`           |
+| `annotations` | Annotations to add to the workload object | `{}` |
+| `reloader.enabled` | Add the Stakater Reloader auto annotation to Deployment/StatefulSet | `true` |
+| `shareVolume` | Mount path of the shared `emptyDir`; `""` disables it | `/var/log/apps` |
+| `shareVolumeSizeLimit` | Size limit of the shared `emptyDir` | `""` |
 | `podLabels`                     | Labels to add to pods                      | `{}`           |
 | `podSecurityContext`            | Security context for pods                  | `{}`           |
 | `terminationGracePeriodSeconds` | Grace period for pod termination           | `null`         |
@@ -160,6 +165,8 @@ The following table lists the configurable parameters and their default values:
 | `containers[].service.type`        | Service type        | `ClusterIP` |
 | `containers[].service.ports`       | Service ports       | `[]`        |
 | `containers[].service.annotations` | Service annotations | `{}`        |
+| `containers[].service.loadBalancerIP` | Load balancer IP (optional) | unset |
+| `containers[].service.externalTrafficPolicy` | External traffic policy (optional) | unset |
 
 ### Ingress Configuration
 
@@ -169,7 +176,7 @@ The following table lists the configurable parameters and their default values:
 | `containers[].ingress.className`               | Ingress class name          | `""`    |
 | `containers[].ingress.hosts`                   | Ingress hosts configuration | `[]`    |
 | `containers[].ingress.tls`                     | TLS configuration           | `[]`    |
-| `containers[].ingress.ingressRedirect.enabled` | Enable redirect Ingress     | `false` |
+| `containers[].ingressRedirect.enabled` | Enable redirect Ingress (AWS Load Balancer Controller only) | `false` |
 
 ### Configuration Management
 
@@ -180,6 +187,8 @@ The following table lists the configurable parameters and their default values:
 | `configEnv.enabled`     | Enable ConfigMap as environment variables       | `false` |
 | `secretEnv.enabled`     | Enable Secret as environment variables          | `false` |
 | `secretEnv.data`        | Secret key/value data rendered via `stringData` | `""`    |
+| `containers[].configEnv` | Load the `configEnv` ConfigMap into this container via `envFrom` | `false` |
+| `containers[].secretEnv` | Load the `secretEnv` Secret into this container via `envFrom` (requires `secretEnv.enabled`) | `false` |
 
 ### Storage Configuration
 
@@ -217,7 +226,7 @@ The following table lists the configurable parameters and their default values:
 | `scaledObject.maxReplicaCount`  | Maximum replica count       | `10`    |
 | `scaledObject.pollingInterval`  | Polling interval in seconds | `30`    |
 | `scaledObject.cooldownPeriod`   | Cooldown period in seconds  | `300`   |
-| `scaledObject.idleReplicaCount` | Idle replica count          | `0`     |
+| `scaledObject.idleReplicaCount` | Replicas while idle (KEDA supports only `0`; unset disables) | unset |
 | `scaledObject.triggers`         | Scaling triggers            | `[]`    |
 
 ### Security Configuration
@@ -227,9 +236,10 @@ The following table lists the configurable parameters and their default values:
 | `serviceAccount.create`      | Create ServiceAccount      | `true`  |
 | `serviceAccount.name`        | ServiceAccount name        | `""`    |
 | `serviceAccount.annotations` | ServiceAccount annotations | `{}`    |
-| `NetworkPolicy.enabled`      | Enable NetworkPolicy       | `false` |
-| `NetworkPolicy.ingressRules` | Ingress rules              | `[]`    |
-| `NetworkPolicy.egressRules`  | Egress rules               | `[]`    |
+| `networkPolicy.enabled` | Enable NetworkPolicy (old key `NetworkPolicy` still accepted). With no rules it denies all inbound traffic | `false` |
+| `networkPolicy.policyTypes` | Explicit policy types; derived from the rules when empty | `[]` |
+| `networkPolicy.ingressRules` | Ingress rules | `[]` |
+| `networkPolicy.egressRules` | Egress rules | `[]` |
 
 ### High Availability
 
@@ -427,6 +437,26 @@ To uninstall/delete the release:
 ```bash
 helm uninstall <release-name>
 ```
+
+## Testing
+
+After installing or upgrading, run the built-in Helm test:
+
+```bash
+helm test <release-name>
+helm test <release-name> --logs
+```
+
+The test pod checks that every TCP port of every enabled `containers[].service` accepts connections. It is not rendered when no Service is enabled (for example `Job` and `CronJob`).
+
+| Parameter | Description | Default |
+| --------- | ----------- | ------- |
+| `tests.enabled` | Render the Helm test pod | `true` |
+| `tests.image.repository` | Test image (needs `sh` and `nc`) | `busybox` |
+| `tests.image.tag` | Test image tag | `1.36` |
+| `tests.retries` | Connection attempts per port, 3s apart | `5` |
+
+If `networkPolicy` is enabled, add an ingress rule that allows pods labelled `app.kubernetes.io/component: test`, otherwise the test is blocked.
 
 ## Troubleshooting
 

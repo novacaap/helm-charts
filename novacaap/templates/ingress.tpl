@@ -1,3 +1,7 @@
+{{- /*
+Ingress per container with ingress.enabled, routing to that container's Service
+(<fullname>-<container>). validate.tpl ensures the Service is enabled.
+*/ -}}
 {{- $fullName := include "chart.fullname" . -}}
 {{- $labels := include "chart.labels" . -}}
 {{- $selectorLabels := include "chart.selectorLabels" . -}}
@@ -7,7 +11,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: {{ (list $fullName $containers.name  | join "-") }}
+  name: {{ (list $fullName $containers.name | join "-" | trunc 63 | trimSuffix "-") }}
   labels:
     {{- $labels | nindent 4 }}
   {{- with $containers.ingress.annotations }}
@@ -34,15 +38,22 @@ spec:
       http:
         paths:
           {{- range .paths }}
-          - path: {{ .path }}
-            {{- if .pathType }}
-            pathType: {{ .pathType }}
-            {{- end }}
+          - path: {{ .path | quote }}
+            pathType: {{ .pathType | default "Prefix" }}
             backend:
               service:
-                name: {{ (list $fullName $containers.name  | join "-") }}
+                name: {{ (list $fullName $containers.name | join "-" | trunc 63 | trimSuffix "-") }}
                 port:
-                  number: {{ .backend.port.number }}
+                  {{- /* Backend port: explicit number, else explicit name, else the first Service port */}}
+                  {{- $portNumber := dig "backend" "port" "number" "" . }}
+                  {{- $portName := dig "backend" "port" "name" "" . }}
+                  {{- if $portNumber }}
+                  number: {{ $portNumber }}
+                  {{- else if $portName }}
+                  name: {{ $portName }}
+                  {{- else }}
+                  number: {{ (first $containers.service.ports).port }}
+                  {{- end }}
           {{- end }}
     {{- end }}
 {{- end }}

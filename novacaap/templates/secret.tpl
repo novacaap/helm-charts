@@ -1,3 +1,7 @@
+{{- /*
+Secret <fullname>-secret-env built from secretEnv.data.
+Containers load it as environment variables with containers[].secretEnv: true.
+*/ -}}
 {{- $fullName := include "chart.fullname" . -}}
 {{- $labels := include "chart.labels" . -}}
 

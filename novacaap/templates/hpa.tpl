@@ -1,3 +1,6 @@
+{{- /*
+HorizontalPodAutoscaler for the Deployment. Rendered when autoscaling.enabled is true.
+*/ -}}
 {{- $fullName := include "chart.fullname" . -}}
 {{- $labels := include "chart.labels" . -}}
 {{- if .Values.autoscaling.enabled  }}
